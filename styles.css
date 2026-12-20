@@ -747,6 +747,26 @@ body.is-ready .hero-title .clip:last-child .slide { transition-delay: 0.08s; }
   accent-color: var(--signal);
   cursor: pointer;
 }
+.cidr-test {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink-2);
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.cidr-test.is-ok {
+  color: #0b6b47;
+  border-color: #bfe6d5;
+  background: #eefaf4;
+}
+.cidr-test.is-out {
+  color: #a8380f;
+  border-color: #f3c3b0;
+  background: #fff3ee;
+}
 .cidr-bar-wrap {
   height: 7px;
   border-radius: 999px;

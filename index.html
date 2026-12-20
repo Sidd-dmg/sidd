@@ -54,9 +54,9 @@
         <div>
           <div class="hero-meta" id="heroMeta"></div>
           <h1 class="hero-title" id="heroTitle">
-            <span class="clip" id="heroLine1"><span class="slide">Engineering</span></span>
+            <span class="clip" id="heroLine1"><span class="slide">Siddharth</span></span>
             <span class="wire-split" id="wireSplit" aria-hidden="true"></span>
-            <span class="clip" id="heroLine2"><span class="slide">close to the wire.</span></span>
+            <span class="clip" id="heroLine2"><span class="slide">Borgave.</span></span>
           </h1>
         </div>
         <div>
@@ -140,6 +140,15 @@
         <h2>Protocols, silicon &amp; Linux labs.</h2>
       </div>
       <div class="skills-grid" id="skillsGrid"></div>
+    </section>
+
+    <!-- PLAYGROUND: interactive lab toys -->
+    <section class="section" id="playground">
+      <div class="section-head" data-reveal>
+        <span class="section-label">Off the clock</span>
+        <h2>Flip a bit. Slide a subnet.</h2>
+        <p>Two small toys from the lab bench. Nothing here is wired to real hardware; it just behaves like it.</p>
+      </div>
 
       <div class="toys-grid">
         <!-- Interactive CIDR Subnet Calc -->
@@ -160,13 +169,14 @@
             <span>HOSTS <strong id="cidrHosts">254</strong></span>
             <span>BCAST <strong id="cidrBcast">10.20.0.255</strong></span>
           </div>
+          <div class="cidr-test" id="cidrTest" aria-live="polite"></div>
         </div>
 
         <!-- Interactive 8-Bit Firmware Register Toy -->
         <div class="toy-card" data-reveal>
           <div class="toy-head">
             <span>8-Bit Firmware Register</span>
-            <span>Tap bits to flip</span>
+            <span>Bits set the host octet</span>
           </div>
           <div class="led-strip" id="ledStrip" aria-hidden="true"></div>
           <div class="bit-row" id="bitRow"></div>

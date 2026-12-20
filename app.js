@@ -244,6 +244,7 @@
     const hostsEl = document.getElementById("cidrHosts");
     const bcastEl = document.getElementById("cidrBcast");
     const barEl = document.getElementById("cidrBarNet");
+    const testEl = document.getElementById("cidrTest");
     if (!slider) return;
 
     const baseIp = ((10 << 24) | (20 << 16)) >>> 0;
@@ -252,9 +253,17 @@
       return [24, 16, 8, 0].map(s => (num >>> s) & 255).join(".");
     }
 
+    // Host octet comes live from the 8-bit register toy
+    let hostOctet = 83;
+    document.addEventListener("register:change", (e) => {
+      hostOctet = e.detail.val;
+      update();
+    });
+
     function update() {
       const prefix = parseInt(slider.value, 10);
       const maskNum = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+      const netNum = (baseIp & maskNum) >>> 0;
       const bcastNum = (baseIp | (~maskNum >>> 0)) >>> 0;
       const hosts = prefix >= 31 ? (prefix === 32 ? 1 : 2) : Math.pow(2, 32 - prefix) - 2;
       badge.textContent = `10.20.0.0/${prefix}`;
@@ -262,6 +271,20 @@
       if (hostsEl) hostsEl.textContent = hosts.toLocaleString();
       if (bcastEl) bcastEl.textContent = ipStr(bcastNum);
       if (barEl) barEl.style.width = ((prefix / 32) * 100).toFixed(1) + "%";
+
+      if (testEl) {
+        const ipNum = (baseIp | hostOctet) >>> 0;
+        const inSub = ((ipNum & maskNum) >>> 0) === netNum;
+        const reserved = inSub && (ipNum === netNum || ipNum === bcastNum);
+        let verdict;
+        if (!inSub) verdict = "OUT of subnet";
+        else if (ipNum === netNum) verdict = "network address, unusable";
+        else if (ipNum === bcastNum) verdict = "broadcast, unusable";
+        else verdict = "IN subnet, usable";
+        testEl.textContent = `Register host ${ipStr(ipNum)} → ${verdict}`;
+        testEl.classList.toggle("is-ok", inSub && !reserved);
+        testEl.classList.toggle("is-out", !inSub || reserved);
+      }
     }
     slider.addEventListener("input", update);
     update();
@@ -298,6 +321,7 @@
       hexEl.textContent = "0x" + val.toString(16).toUpperCase().padStart(2, "0");
       decEl.textContent = String(val);
       ascEl.textContent = val >= 32 && val <= 126 ? `'${String.fromCharCode(val)}'` : "CTRL";
+      document.dispatchEvent(new CustomEvent("register:change", { detail: { val } }));
     }
 
     row.addEventListener("click", (e) => {
@@ -402,7 +426,7 @@
 
       // Hero headline two-half split + live copper wire expansion from scroll 0
       if (heroLine1 && heroLine2 && wireSplit) {
-        const hp = Math.max(0, Math.min(1, sy / (vh * 0.55)));
+        const hp = Math.max(0, Math.min(1, sy / (vh * 0.3)));
         const shift = hp * (window.innerWidth < 600 ? 32 : 84);
         const rot = hp * 1.6;
         const fade = Math.max(0.18, 1 - hp * 0.82);
