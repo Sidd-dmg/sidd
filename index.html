@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Siddharth Borgave — Network &amp; Embedded Firmware</title>
+  <meta name="description" content="Siddharth Borgave — Network & Embedded Firmware Engineer at Vertiv Energy. UPS firmware validation, IEEE 802.1X, Remote Syslog, Linux labs, and ESP32 systems." />
+  <meta property="og:title" content="Siddharth Borgave — Network & Embedded Firmware" />
+  <meta property="og:description" content="UPS firmware validation, IEEE 802.1X, Remote Syslog, Linux labs, and ESP32 embedded systems." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111214'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23F6F5F1' font-family='sans-serif' font-weight='700' font-size='14'%3ESB%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <div class="intro-veil" aria-hidden="true"></div>
+  <div class="scroll-rail" aria-hidden="true"><div class="scroll-rail-fill" id="scrollFill"></div></div>
+
+  <header class="site-header" id="siteHeader">
+    <a href="#top" class="logo">
+      <span class="logo-name">Siddharth Borgave</span>
+      <span class="logo-loc">/ Pune</span>
+    </a>
+
+    <nav class="nav-desktop" aria-label="Primary">
+      <a href="#work" data-nav="work"><span>01</span>Experience</a>
+      <a href="#projects" data-nav="projects"><span>02</span>Projects</a>
+      <a href="#skills" data-nav="skills"><span>03</span>Toolkit</a>
+      <a href="#background" data-nav="background"><span>04</span>Background</a>
+      <a href="#contact" data-nav="contact"><span>05</span>Contact</a>
+      <a href="Siddharth_Borgave_Resume.pdf" target="_blank" rel="noopener" class="nav-resume">Resume ↗</a>
+    </nav>
+
+    <button class="burger" id="burgerBtn" aria-expanded="false" aria-controls="mobileSheet">Menu</button>
+  </header>
+
+  <nav class="mobile-sheet" id="mobileSheet" aria-label="Mobile Navigation">
+    <a href="#work">Experience</a>
+    <a href="#projects">Projects</a>
+    <a href="#skills">Toolkit</a>
+    <a href="#background">Background</a>
+    <a href="#contact">Contact</a>
+    <a href="Siddharth_Borgave_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a>
+  </nav>
+
+  <main id="top">
+    <!-- HERO + INTERACTIVE HARDWARE BENCH -->
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="hero-meta" id="heroMeta"></div>
+          <h1 class="hero-title" id="heroTitle">
+            <span class="clip" id="heroLine1"><span class="slide">Engineering</span></span>
+            <span class="wire-split" id="wireSplit" aria-hidden="true"></span>
+            <span class="clip" id="heroLine2"><span class="slide">close to the wire.</span></span>
+          </h1>
+        </div>
+        <div>
+          <p class="hero-copy" id="heroCopy"></p>
+          <div class="hero-actions">
+            <a href="#work" class="btn btn-primary">Explore Work</a>
+            <a href="Siddharth_Borgave_Resume.pdf" target="_blank" rel="noopener" class="btn btn-ghost" id="heroResume">Resume (PDF)</a>
+            <a href="#" target="_blank" rel="noopener" class="btn btn-ghost" id="heroGithub">GitHub</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="bench-widget" data-reveal>
+        <div class="bench-bar">
+          <div class="bench-tabs" id="benchTabs" role="tablist" aria-label="Lab Modes"></div>
+          <button class="fault-btn" id="faultBtn" type="button" aria-pressed="false">
+            <span class="fault-state" id="faultState">NOMINAL</span>
+            <span class="fault-action" id="faultAction">Inject Fault</span>
+          </button>
+        </div>
+        <div class="bench-body">
+          <div class="bench-scope">
+            <span class="bench-proto" id="benchProto"></span>
+            <span class="bench-badge" id="benchBadge">OK</span>
+            <canvas id="benchCanvas"></canvas>
+          </div>
+          <div class="bench-info">
+            <p id="benchSummary"></p>
+            <div class="bench-log" id="benchLog"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PINNED STICKY STATEMENT + ILLUMINATING CIRCUIT LINES (WORKS ON MOBILE & DESKTOP!) -->
+    <section class="statement-track" id="statementTrack">
+      <div class="statement-sticky">
+        <svg class="statement-lines" viewBox="0 0 1440 820" fill="none" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path class="trace-path" d="M-20 155 H460 L535 230 H905 L980 155 H1460" stroke="#1e5bff" stroke-opacity="0.34" stroke-width="2" />
+          <path class="trace-path" d="M-20 665 H440 L520 585 H920 L1000 665 H1460" stroke="#ff4d1c" stroke-opacity="0.34" stroke-width="2" />
+          <path class="trace-path" d="M560 -20 V210 L620 270 H820 L880 330 V840" stroke="#7c3aed" stroke-opacity="0.28" stroke-width="1.8" />
+          <path class="trace-path" d="M880 -20 V190 L815 255 H625 L560 320 V840" stroke="#00a86b" stroke-opacity="0.28" stroke-width="1.8" />
+        </svg>
+
+        <div class="statement-inner">
+          <div class="statement-words" id="statementWords"></div>
+          <div class="statement-meter">
+            <div class="statement-meter-track"><div class="statement-meter-fill" id="statementMeterFill"></div></div>
+            <span id="statementMeterPct">0%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE -->
+    <div class="section-dark-wrap" id="work">
+      <section class="section">
+        <div class="section-head" data-reveal>
+          <span class="section-label">Experience</span>
+          <h2>Firmware validation &amp; shipped IoT systems.</h2>
+          <p>From data-center UPS network monitoring cards at Vertiv to co-founding an embedded IoT startup.</p>
+        </div>
+        <div class="exp-grid" id="expGrid"></div>
+      </section>
+    </div>
+
+    <!-- PROJECTS -->
+    <section class="section" id="projects">
+      <div class="section-head" data-reveal>
+        <span class="section-label">Selected Builds</span>
+        <h2>Hardware, wireless &amp; telemetry.</h2>
+        <p>Tap "Inspect architecture" on any build to see the signal and data pipeline behind it.</p>
+      </div>
+      <div class="proj-list" id="projList"></div>
+    </section>
+
+    <!-- TOOLKIT + CREATIVE HARDWARE TOYS -->
+    <section class="section" id="skills">
+      <div class="section-head" data-reveal>
+        <span class="section-label">Technical Toolkit</span>
+        <h2>Protocols, silicon &amp; Linux labs.</h2>
+      </div>
+      <div class="skills-grid" id="skillsGrid"></div>
+
+      <div class="toys-grid">
+        <!-- Interactive CIDR Subnet Calc -->
+        <div class="toy-card" data-reveal>
+          <div class="toy-head">
+            <span>CIDR Subnet Sandbox</span>
+            <span>Drag prefix length</span>
+          </div>
+          <div class="cidr-row">
+            <span class="cidr-badge" id="cidrBadge">10.20.0.0/24</span>
+            <input type="range" id="cidrSlider" min="16" max="30" value="24" aria-label="CIDR Prefix Length" />
+          </div>
+          <div class="cidr-bar-wrap" aria-hidden="true">
+            <div class="cidr-bar-net" id="cidrBarNet"></div>
+          </div>
+          <div class="reg-readout" id="cidrReadout">
+            <span>MASK <strong id="cidrMask">255.255.255.0</strong></span>
+            <span>HOSTS <strong id="cidrHosts">254</strong></span>
+            <span>BCAST <strong id="cidrBcast">10.20.0.255</strong></span>
+          </div>
+        </div>
+
+        <!-- Interactive 8-Bit Firmware Register Toy -->
+        <div class="toy-card" data-reveal>
+          <div class="toy-head">
+            <span>8-Bit Firmware Register</span>
+            <span>Tap bits to flip</span>
+          </div>
+          <div class="led-strip" id="ledStrip" aria-hidden="true"></div>
+          <div class="bit-row" id="bitRow"></div>
+          <div class="dac-row">
+            <span class="dac-label">DAC OUT <strong id="regVolt">1.07V</strong></span>
+            <div class="dac-track"><div class="dac-fill" id="dacFill"></div></div>
+          </div>
+          <div class="reg-readout">
+            <span>HEX <strong id="regHex">0x53</strong></span>
+            <span>DEC <strong id="regDec">83</strong></span>
+            <span>ASCII <strong id="regAscii">'S'</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EDUCATION, MUSIC & POCKET SYNTH -->
+    <section class="section" id="background">
+      <div class="section-head" data-reveal>
+        <span class="section-label">Background</span>
+        <h2>Two degrees &amp; live music.</h2>
+      </div>
+
+      <div class="two-col">
+        <div class="col-stack">
+          <div class="col-label">Education</div>
+          <div id="eduList"></div>
+
+          <div class="synth-card" data-reveal>
+            <div class="synth-head">
+              <span>Pocket Keys · Web Audio</span>
+              <div class="synth-btns">
+                <button class="chord-btn" id="chordBtn" type="button">Cmaj9 Chord</button>
+                <button class="chord-btn ghost" id="arpBtn" type="button">Play Arp</button>
+              </div>
+            </div>
+            <div class="synth-keys">
+              <button class="synth-key" type="button" data-freq="246.94">B3</button>
+              <button class="synth-key" type="button" data-freq="261.63">C4</button>
+              <button class="synth-key" type="button" data-freq="293.66">D4</button>
+              <button class="synth-key" type="button" data-freq="329.63">E4</button>
+              <button class="synth-key" type="button" data-freq="392.00">G4</button>
+            </div>
+          </div>
+        </div>
+        <div class="col-stack">
+          <div class="col-label">Beyond Engineering</div>
+          <div id="beyondList"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="footer-inner">
+      <h2 data-reveal>Let's build something reliable.</h2>
+      <p data-reveal>Open to conversations around embedded firmware, network validation, Linux lab automation, and hardware-adjacent engineering.</p>
+      <div class="footer-links" id="footerLinks" data-reveal></div>
+      <div class="footer-bottom">
+        <span>Siddharth Borgave · Pune, India</span>
+        <span>github.com/Sidd-dmg</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

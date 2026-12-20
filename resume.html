@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Siddharth Borgave — Ultimate Resume Editor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #e9e8e2;
+      --paper: #ffffff;
+      --ink: #16181d;
+      --body: #2d333b;
+      --muted: #5c6570;
+      --rule: #e3e6ea;
+      --surface: #f8f9fa;
+
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", monospace;
+      --base-size: 9.5pt;
+      --base-lh: 1.43;
+      --sheet-pad-y: 10.5mm;
+      --sheet-pad-x: 12.5mm;
+      --card-radius: 5px;
+
+      /* 4-domain color system */
+      --net: #1b4f8a;
+      --net-tint: #edf4fc;
+      --net-line: #c6dcf5;
+
+      --fw: #9a4a0c;
+      --fw-tint: #fdf3e7;
+      --fw-line: #f2d2ad;
+
+      --sec: #5c347a;
+      --sec-tint: #f4eef9;
+      --sec-line: #dac3ec;
+
+      --infra: #1b6447;
+      --infra-tint: #eaf5f0;
+      --infra-line: #badfd0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    @page { size: A4; margin: 0; }
+
+    body {
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+    }
+
+    /* ==================== STUDIO LAYOUT (SCREEN ONLY) ==================== */
+    .studio {
+      display: grid;
+      grid-template-columns: 286px 1fr;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      background: #14171c;
+      color: #d6dde5;
+      border-right: 1px solid #262b33;
+      padding: 14px 13px 28px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      font-family: "Inter", sans-serif;
+      font-size: 11.5px;
+      user-select: none;
+    }
+
+    .sidebar::-webkit-scrollbar { width: 6px; }
+    .sidebar::-webkit-scrollbar-thumb { background: #30363d; border-radius: 3px; }
+
+    .sb-brand {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #262b33;
+    }
+
+    .sb-brand h2 {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: 0.04em;
+    }
+
+    .sb-badge {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 9.5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: #1f2937;
+      color: #7dd3fc;
+      border: 1px solid #2d3c50;
+    }
+
+    .sb-group {
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #22272e;
+    }
+
+    .sb-group:last-child { border-bottom: none; }
+
+    .sb-title {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 9.8px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #8b949e;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .sbtn {
+      background: #1f242c;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 5px;
+      padding: 5.5px 8px;
+      font-size: 11px;
+      font-family: "Inter", sans-serif;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.12s, border-color 0.12s;
+    }
+
+    .sbtn:hover { background: #2a313c; border-color: #484f58; }
+    .sbtn.active { background: #e6edf3; color: #14171c; border-color: #e6edf3; font-weight: 600; }
+    .sbtn.primary { background: #1d5b9b; border-color: #2b6cb0; color: #fff; font-weight: 600; }
+    .sbtn.primary:hover { background: #246cb7; }
+    .sbtn.danger { background: #3b1c20; border-color: #6e2b33; color: #fda4af; }
+    .sbtn.danger:hover { background: #522329; }
+    .sbtn.sm { padding: 4px 6.5px; font-size: 10.5px; font-family: "IBM Plex Mono", monospace; }
+
+    .field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: #b1bac4;
+      white-space: nowrap;
+    }
+
+    .field select,
+    .field input[type="number"] {
+      background: #1f242c;
+      color: #e6edf3;
+      border: 1px solid #30363d;
+      border-radius: 4px;
+      padding: 3px 6px;
+      font-size: 11px;
+      width: 122px;
+    }
+
+    .field input[type="range"] {
+      width: 112px;
+      accent-color: #58a6ff;
+    }
+
+    .field input[type="color"] {
+      width: 30px;
+      height: 22px;
+      border: 1px solid #30363d;
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .color-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .color-chip {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      background: #1c2128;
+      border: 1px solid #2d333b;
+      border-radius: 5px;
+      padding: 5px 3px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 9.5px;
+      color: #9da7b3;
+    }
+
+    .color-chip input[type="color"] {
+      width: 100%;
+      height: 18px;
+      border: none;
+      background: none;
+      cursor: pointer;
+    }
+
+    .inspector-box {
+      background: #1a1f26;
+      border: 1px solid #2d333b;
+      border-radius: 6px;
+      padding: 8px;
+    }
+
+    .inspector-hint {
+      color: #8b949e;
+      font-size: 10.5px;
+      line-height: 1.45;
+    }
+
+    .sel-tag {
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10px;
+      color: #7dd3fc;
+      margin-bottom: 7px;
+      display: block;
+    }
+
+    /* Workspace area */
+    .workspace {
+      padding: 18px 20px 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow-x: auto;
+    }
+
+    .top-bar {
+      width: 210mm;
+      max-width: 100%;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid #d7dce2;
+      border-radius: 7px;
+      padding: 6px 10px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10.5px;
+      color: #57606a;
+    }
+
+    .top-bar .group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .tbtn {
+      background: #f3f4f6;
+      color: #1b1f24;
+      border: 1px solid #d0d7de;
+      border-radius: 4px;
+      padding: 3px 7px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 10.5px;
+      cursor: pointer;
+    }
+
+    .tbtn:hover { background: #e6ebf1; }
+    .tbtn.active { background: #16181d; color: #fff; border-color: #16181d; }
+
+    /* ==================== RESUME A4 SHEET ==================== */
+    .sheet {
+      width: 210mm;
+      min-height: 297mm;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: var(--base-size);
+      line-height: var(--base-lh);
+      box-shadow: 0 12px 34px rgba(15, 23, 42, 0.1);
+      padding: var(--sheet-pad-y) var(--sheet-pad-x) 9.5mm;
+      position: relative;
+    }
+
+    .sheet.has-topbar::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3.5px;
+      background: linear-gradient(90deg, var(--net) 0% 25%, var(--fw) 25% 50%, var(--sec) 50% 75%, var(--infra) 75% 100%);
+    }
+
+    /* Interactive selection cue (screen only) */
+    .editable-block {
+      transition: outline-color 0.12s;
+    }
+    .editable-block:hover {
+      outline: 1px dashed rgba(27, 79, 138, 0.35);
+      outline-offset: 2px;
+    }
+    .editable-block.is-selected {
+      outline: 2px solid #1d5b9b !important;
+      outline-offset: 2px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .identity h1 {
+      font-size: 20.5pt;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.1;
+      color: var(--ink);
+    }
+
+    .identity .role-line {
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 8.3pt;
+      color: var(--muted);
+    }
+
+    .contact {
+      text-align: right;
+      font-size: 8.4pt;
+      color: var(--muted);
+      line-height: 1.55;
+      white-space: nowrap;
+    }
+
+    .contact a { color: var(--ink); text-decoration: none; }
+    .contact a:hover { color: var(--net); text-decoration: underline; }
+
+    .legend-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 5px 9px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: var(--card-radius);
+    }
+
+    .legend-pills { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+    .legend-title {
+      font-family: var(--font-mono);
+      font-size: 7.3pt;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 1.5px 6px;
+      border-radius: 3.5px;
+      font-family: var(--font-mono);
+      font-size: 7.3pt;
+      font-weight: 500;
+      border: 1px solid transparent;
+      line-height: 1.3;
+    }
+
+    .p-net   { color: var(--net);   background: var(--net-tint);   border-color: var(--net-line); }
+    .p-fw    { color: var(--fw);    background: var(--fw-tint);    border-color: var(--fw-line); }
+    .p-sec   { color: var(--sec);   background: var(--sec-tint);   border-color: var(--sec-line); }
+    .p-infra { color: var(--infra); background: var(--infra-tint); border-color: var(--infra-line); }
+
+    .summary {
+      margin-top: 8px;
+      font-size: 9.1pt;
+      color: var(--body);
+      line-height: 1.46;
+    }
+
+    section { margin-top: 11px; }
+
+    .sec-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .sec-title h2 {
+      font-family: var(--font-mono);
+      font-size: 8.2pt;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .sec-title .num { color: var(--muted); font-weight: 500; }
+    .sec-title::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+
+    .entry {
+      margin-bottom: 8.5px;
+      padding: 2px 6px 2px 9px;
+      border-left: 2.5px solid var(--rule);
+      border-radius: 2px;
+      break-inside: avoid;
+    }
+
+    .entry:last-child { margin-bottom: 0; }
+    .entry.b-net   { border-left-color: var(--net); }
+    .entry.b-fw    { border-left-color: var(--fw); }
+    .entry.b-sec   { border-left-color: var(--sec); }
+    .entry.b-infra { border-left-color: var(--infra); }
+
+    .entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .entry-head .who { font-size: 9.9pt; font-weight: 700; color: var(--ink); }
+    .entry-head .role { font-weight: 500; color: var(--muted); font-size: 9pt; }
+    .entry-head .when { font-family: var(--font-mono); font-size: 7.7pt; color: var(--muted); white-space: nowrap; }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 4px; margin: 3px 0 4px; }
+
+    ul.pts {
+      list-style-type: disc;
+      padding-left: 15px;
+    }
+    ul.pts li {
+      margin-bottom: 2.2px;
+      font-size: 8.85pt;
+      color: var(--body);
+      line-height: 1.4;
+      transition: opacity 0.15s;
+    }
+
+    .c-net   { color: var(--net);   font-weight: 600; }
+    .c-fw    { color: var(--fw);    font-weight: 600; }
+    .c-sec   { color: var(--sec);   font-weight: 600; }
+    .c-infra { color: var(--infra); font-weight: 600; }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 8pt;
+      background: #f1f3f5;
+      padding: 0.5px 4px;
+      border-radius: 3px;
+      color: var(--ink);
+    }
+
+    /* Custom callout box element */
+    .custom-box {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border: 1px solid var(--net-line);
+      border-left: 3px solid var(--net);
+      background: var(--net-tint);
+      border-radius: var(--card-radius);
+      font-size: 8.7pt;
+      color: var(--body);
+      break-inside: avoid;
+    }
+
+    .custom-divider {
+      margin: 9px 0;
+      border: none;
+      border-top: 1px dashed var(--rule);
+      height: 1px;
+    }
+
+    /* Filter dimming on screen */
+    body.filter-active ul.pts li { opacity: 0.25; }
+    body.filter-net ul.pts li[data-d*="net"],
+    body.filter-fw ul.pts li[data-d*="fw"],
+    body.filter-sec ul.pts li[data-d*="sec"],
+    body.filter-infra ul.pts li[data-d*="infra"] { opacity: 1; }
+
+    .skills-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+
+    .sk {
+      padding: 6px 9px;
+      border: 1px solid var(--rule);
+      border-radius: var(--card-radius);
+      background: #fcfcfd;
+      break-inside: avoid;
+    }
+
+    .sk.net   { border-top: 2.5px solid var(--net); }
+    .sk.fw    { border-top: 2.5px solid var(--fw); }
+    .sk.sec   { border-top: 2.5px solid var(--sec); }
+    .sk.infra { border-top: 2.5px solid var(--infra); }
+
+    .sk h3 {
+      font-family: var(--font-mono);
+      font-size: 7.5pt;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 2.5px;
+    }
+
+    .sk.net h3   { color: var(--net); }
+    .sk.fw h3    { color: var(--fw); }
+    .sk.sec h3   { color: var(--sec); }
+    .sk.infra h3 { color: var(--infra); }
+    .sk p { font-size: 8.3pt; color: var(--body); line-height: 1.4; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+    .card {
+      padding: 6px 9px;
+      border: 1px solid var(--rule);
+      border-radius: var(--card-radius);
+      background: #fcfcfd;
+      break-inside: avoid;
+    }
+
+    .card .title { font-size: 8.9pt; font-weight: 600; color: var(--ink); }
+    .card .meta { font-size: 7.9pt; color: var(--muted); margin-top: 1px; }
+    .card .detail { font-size: 8pt; color: var(--body); margin-top: 3px; line-height: 1.38; }
+
+    .beyond-grid { display: grid; grid-template-columns: 1.15fr 1fr 1fr 1fr; gap: 7px; }
+
+    .mini {
+      padding: 5.5px 8px;
+      border: 1px solid var(--rule);
+      border-radius: var(--card-radius);
+      background: var(--surface);
+      font-size: 7.9pt;
+      line-height: 1.36;
+      color: var(--body);
+      break-inside: avoid;
+    }
+
+    .mini strong { display: block; font-size: 8.2pt; color: var(--ink); margin-bottom: 1px; }
+    .mini span { display: block; font-family: var(--font-mono); font-size: 7.1pt; color: var(--muted); margin-bottom: 2px; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #16181d;
+      color: #fff;
+      padding: 8px 13px;
+      border-radius: 6px;
+      font-family: "IBM Plex Mono", monospace;
+      font-size: 11px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+
+    /* ==================== PRINT (CLEAN PDF) ==================== */
+    @media print {
+      body {
+        background: #ffffff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .studio { display: block; }
+      .sidebar, .top-bar, .toast { display: none !important; }
+      .workspace { padding: 0; display: block; }
+      .sheet {
+        width: 210mm;
+        min-height: auto;
+        height: auto;
+        padding: 8.5mm 11mm 8mm;
+        box-shadow: none;
+        margin: 0;
+      }
+      .editable-block, .editable-block:hover, .editable-block.is-selected {
+        outline: none !important;
+      }
+      body.filter-active ul.pts li { opacity: 1 !important; }
+    }
+
+    @media (max-width: 1050px) {
+      .studio { grid-template-columns: 1fr; }
+      .sidebar { position: relative; height: auto; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="studio">
+  <!-- ==================== LEFT EDITOR SIDEBAR ==================== -->
+  <aside class="sidebar">
+    <div class="sb-brand">
+      <h2>RESUME STUDIO</h2>
+      <span class="sb-badge">A4 LIVE</span>
+    </div>
+
+    <!-- EXPORT & FILE -->
+    <div class="sb-group">
+      <div class="sb-title"><span>Output &amp; Save</span></div>
+      <div class="btn-grid">
+        <button class="sbtn primary" onclick="printClean()">Save as PDF</button>
+        <button class="sbtn" onclick="exportCleanHTML()">Export HTML</button>
+        <button class="sbtn" onclick="saveState(true)">Save Draft</button>
+        <button class="sbtn danger" onclick="resetOriginal()">Reset All</button>
+      </div>
+    </div>
+
+    <!-- ADD ELEMENTS -->
+    <div class="sb-group">
+      <div class="sb-title"><span>+ Add Elements</span></div>
+      <div class="btn-grid">
+        <button class="sbtn" onclick="addBullet()">+ Bullet Point</button>
+        <button class="sbtn" onclick="addEntry()">+ Role / Project</button>
+        <button class="sbtn" onclick="addCalloutBox()">+ Bordered Box</button>
+        <button class="sbtn" onclick="addSkillCard()">+ Skill Box</button>
+        <button class="sbtn" onclick="addTagPill()">+ Domain Tag</button>
+        <button class="sbtn" onclick="addSection()">+ New Section</button>
+        <button class="sbtn" onclick="addDivider()">+ Divider Line</button>
+        <button class="sbtn" onclick="addMiniCard()">+ Mini Card</button>
+      </div>
+    </div>
+
+    <!-- TEXT FORMATTING -->
+    <div class="sb-group">
+      <div class="sb-title"><span>Text Styling (Select Text)</span></div>
+      <div class="btn-row" style="margin-bottom:6px;">
+        <button class="sbtn sm" onclick="fmt('bold')" title="Bold"><b>B</b></button>
+        <button class="sbtn sm" onclick="fmt('italic')" title="Italic"><i>I</i></button>
+        <button class="sbtn sm" onclick="fmt('underline')" title="Underline"><u>U</u></button>
+        <button class="sbtn sm" onclick="wrapInlineCode()" title="Inline Code">&lt;/&gt;</button>
+        <button class="sbtn sm" onclick="fmt('removeFormat')" title="Clear Format">Clear</button>
+      </div>
+      <div class="field">
+        <label>Text Color</label>
+        <input type="color" id="txtColor" value="#1b4f8a" onchange="fmt('foreColor', this.value)" />
+      </div>
+      <div class="field">
+        <label>Highlight Fill</label>
+        <input type="color" id="hlColor" value="#fff3bf" onchange="fmt('hiliteColor', this.value)" />
+      </div>
+      <div class="btn-row" style="margin-top:4px;">
+        <button class="sbtn sm" style="color:#7dd3fc" onclick="applyDomainSpan('c-net')">NET</button>
+        <button class="sbtn sm" style="color:#fdba74" onclick="applyDomainSpan('c-fw')">FW</button>
+        <button class="sbtn sm" style="color:#d8b4fe" onclick="applyDomainSpan('c-sec')">SEC</button>
+        <button class="sbtn sm" style="color:#6ee7b7" onclick="applyDomainSpan('c-infra')">INFRA</button>
+      </div>
+    </div>
+
+    <!-- SELECTED BOX / BORDER INSPECTOR -->
+    <div class="sb-group">
+      <div class="sb-title"><span>Selected Block Style</span></div>
+      <div class="inspector-box" id="inspector">
+        <div class="inspector-hint">Click any box, role, card, or section on the resume to customize its border, fill, text color, padding, or order.</div>
+        <div id="inspectorControls" style="display:none;">
+          <span class="sel-tag" id="selLabel">Selected: —</span>
+          <div class="field">
+            <label>Border Style</label>
+            <select id="elBorderStyle" onchange="styleSelected()">
+              <option value="none">None</option>
+              <option value="solid">Solid</option>
+              <option value="dashed">Dashed</option>
+              <option value="dotted">Dotted</option>
+              <option value="double">Double</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Border Width</label>
+            <input type="range" id="elBorderWidth" min="0" max="5" step="0.5" value="1" oninput="styleSelected()" />
+          </div>
+          <div class="field">
+            <label>Border Color</label>
+            <input type="color" id="elBorderColor" value="#1b4f8a" oninput="styleSelected()" />
+          </div>
+          <div class="field">
+            <label>Left Accent</label>
+            <input type="color" id="elAccentColor" value="#1b4f8a" oninput="styleSelectedAccent()" />
+          </div>
+          <div class="field">
+            <label>Box Fill</label>
+            <input type="color" id="elBgColor" value="#ffffff" oninput="styleSelectedBg()" />
+          </div>
+          <div class="field">
+            <label>Text Color</label>
+            <input type="color" id="elTextColor" value="#16181d" oninput="styleSelectedText()" />
+          </div>
+          <div class="field">
+            <label>Corner Radius</label>
+            <input type="range" id="elRadius" min="0" max="16" value="5" oninput="styleSelectedRadius()" />
+          </div>
+          <div class="field">
+            <label>Padding</label>
+            <input type="range" id="elPad" min="2" max="18" value="8" oninput="styleSelectedPad()" />
+          </div>
+          <div class="btn-grid" style="margin-top:8px;">
+            <button class="sbtn sm" onclick="moveSelected(-1)">↑ Move Up</button>
+            <button class="sbtn sm" onclick="moveSelected(1)">↓ Move Down</button>
+            <button class="sbtn sm" onclick="duplicateSelected()">Duplicate</button>
+            <button class="sbtn sm danger" onclick="deleteSelected()">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- GLOBAL THEME & PALETTE -->
+    <div class="sb-group">
+      <div class="sb-title"><span>Theme &amp; Domain Colors</span></div>
+      <div class="btn-grid" style="margin-bottom:8px;">
+        <button class="sbtn sm" onclick="applyPreset('swiss')">Swiss Tech</button>
+        <button class="sbtn sm" onclick="applyPreset('warm')">Warm Paper</button>
+        <button class="sbtn sm" onclick="applyPreset('mono')">Mono Ink</button>
+        <button class="sbtn sm" onclick="applyPreset('nord')">Nordic Blue</button>
+      </div>
+      <div class="color-row">
+        <div class="color-chip">
+          <span>NET</span>
+          <input type="color" id="varNet" value="#1b4f8a" oninput="setDomainColor('net', this.value)" />
+        </div>
+        <div class="color-chip">
+          <span>FW</span>
+          <input type="color" id="varFw" value="#9a4a0c" oninput="setDomainColor('fw', this.value)" />
+        </div>
+        <div class="color-chip">
+          <span>SEC</span>
+          <input type="color" id="varSec" value="#5c347a" oninput="setDomainColor('sec', this.value)" />
+        </div>
+        <div class="color-chip">
+          <span>INFRA</span>
+          <input type="color" id="varInfra" value="#1b6447" oninput="setDomainColor('infra', this.value)" />
+        </div>
+      </div>
+      <div class="field" style="margin-top:8px;">
+        <label>Paper Color</label>
+        <input type="color" id="varPaper" value="#ffffff" oninput="setCssVar('--paper', this.value)" />
+      </div>
+      <div class="field">
+        <label>Top Color Bar</label>
+        <input type="checkbox" id="toggleTopBar" checked onchange="document.getElementById('resumeSheet').classList.toggle('has-topbar', this.checked); saveState();" />
+      </div>
+    </div>
+
+    <!-- TYPOGRAPHY & LAYOUT -->
+    <div class="sb-group">
+      <div class="sb-title"><span>Typography &amp; Spacing</span></div>
+      <div class="field">
+        <label>Font Style</label>
+        <select id="fontPreset" onchange="setFontPreset(this.value)">
+          <option value="inter">Inter + Plex Mono</option>
+          <option value="editorial">Newsreader + Mono</option>
+          <option value="system">System Sans + Mono</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Font Size</label>
+        <input type="range" min="8.4" max="10.6" step="0.1" value="9.5" oninput="setCssVar('--base-size', this.value + 'pt')" />
+      </div>
+      <div class="field">
+        <label>Line Height</label>
+        <input type="range" min="1.28" max="1.62" step="0.02" value="1.43" oninput="setCssVar('--base-lh', this.value)" />
+      </div>
+      <div class="field">
+        <label>Page Margin</label>
+        <input type="range" min="7" max="16" step="0.5" value="11" oninput="setCssVar('--sheet-pad-y', this.value + 'mm'); setCssVar('--sheet-pad-x', (parseFloat(this.value)+1.5) + 'mm')" />
+      </div>
+    </div>
+  </aside>
+
+  <!-- ==================== RIGHT WORKSPACE ==================== -->
+  <div class="workspace">
+    <div class="top-bar">
+      <div class="group">
+        <span>FILTER:</span>
+        <button class="tbtn active" onclick="setFilter('all', this)">All</button>
+        <button class="tbtn" onclick="setFilter('net', this)">NET</button>
+        <button class="tbtn" onclick="setFilter('fw', this)">FW</button>
+        <button class="tbtn" onclick="setFilter('sec', this)">SEC</button>
+        <button class="tbtn" onclick="setFilter('infra', this)">INFRA</button>
+      </div>
+      <div class="group">
+        <span id="saveStatus">Click any text to edit &middot; Click any block to style</span>
+      </div>
+    </div>
+
+    <!-- ==================== THE A4 RESUME SHEET ==================== -->
+    <main class="sheet has-topbar" id="resumeSheet" contenteditable="true" spellcheck="true">
+      <header class="editable-block" data-block="Header">
+        <div class="identity">
+          <h1>Siddharth Borgave</h1>
+          <div class="role-line">Network &amp; Embedded Firmware Engineer &middot; Linux Labs &middot; Protocols</div>
+        </div>
+        <div class="contact">
+          <div>Pune, Maharashtra, India</div>
+          <div>
+            <a href="tel:+918329107542">+91&#8209;83291&#8209;07542</a> &middot;
+            <a href="mailto:borgavesiddharth@gmail.com">borgavesiddharth@gmail.com</a>
+          </div>
+          <div>
+            <a href="https://github.com/Sidd-dmg">github.com/Sidd-dmg</a> &middot;
+            <a href="https://www.linkedin.com/in/siddharth-borgave-537323213">linkedin.com/in/siddharth-borgave</a>
+          </div>
+        </div>
+      </header>
+
+      <div class="legend-row editable-block" data-block="Domain Key Box">
+        <span class="legend-title">Domain Color Key</span>
+        <div class="legend-pills">
+          <span class="pill p-net">NET &middot; Networking &amp; Protocols</span>
+          <span class="pill p-fw">FW &middot; Embedded &amp; Firmware</span>
+          <span class="pill p-sec">SEC &middot; 802.1X, AAA &amp; Access</span>
+          <span class="pill p-infra">INFRA &middot; Linux, Syslog &amp; Docker</span>
+        </div>
+      </div>
+
+      <p class="summary editable-block" data-block="Summary">
+        Electronics &amp; Telecom engineer testing firmware for data-center UPS network monitoring cards at <strong>Vertiv</strong>, while studying Data Science at <strong>IIT Madras</strong>. I enjoy working close to the wire—setting up Linux network labs, reading packet captures, debugging embedded firmware over serial, and turning manual test setups into reproducible containers.
+      </p>
+
+      <!-- 01 EXPERIENCE -->
+      <section class="editable-block" data-block="Experience Section" id="sec-experience">
+        <div class="sec-title"><h2><span class="num">01 //</span> Experience</h2></div>
+
+        <div class="entry b-net editable-block" data-block="Vertiv Entry">
+          <div class="entry-head">
+            <div><span class="who">Vertiv Energy Pvt. Ltd.</span> <span class="role">&mdash; Associate Engineer, Firmware</span></div>
+            <div class="when">Aug 2025 &ndash; Present &middot; Pune, MH</div>
+          </div>
+          <div class="tag-row">
+            <span class="pill p-fw">UPS Network Cards &middot; UART</span>
+            <span class="pill p-sec">IEEE 802.1X &middot; AAA &middot; Active Directory</span>
+            <span class="pill p-infra">Remote Syslog &middot; Docker &middot; Linux</span>
+            <span class="pill p-net">SNMP &middot; Modbus &middot; BACnet</span>
+          </div>
+          <ul class="pts">
+            <li data-d="fw">Test <span class="c-fw">network monitoring cards</span> for data-center UPS systems—running functional, integration, and regression suites across firmware builds, upgrade/rollback paths, and <span class="c-fw">UART/serial console</span> logs.</li>
+            <li data-d="sec net">Set up <span class="c-sec">IEEE 802.1X</span> port-based NAC labs (supplicant, switch authenticator, RADIUS server) to validate credential and certificate-based port authentication on embedded cards.</li>
+            <li data-d="infra net">Configured <span class="c-infra">remote Syslog</span> servers (<code>rsyslog</code> over UDP/TCP/TLS) to verify log forwarding, severity filtering, and event delivery from UPS cards under normal and fault states.</li>
+            <li data-d="net">Validate <span class="c-net">SNMP v1/v2c/v3</span> (traps, polling, MIB walks), <span class="c-net">Modbus TCP/RTU</span>, and <span class="c-net">BACnet/IP</span> so cards interoperate cleanly with mixed-vendor building and data-center management tools.</li>
+            <li data-d="sec infra">Stand up and test <span class="c-sec">AAA</span> stacks (<span class="c-sec">TACACS+</span>, <span class="c-sec">RADIUS</span>, <span class="c-sec">LDAP</span>) with RBAC, backed by <span class="c-sec">Windows Server Active Directory</span> labs (domain controllers, OUs, Group Policy, domain-joined hosts).</li>
+            <li data-d="net infra">Run <span class="c-net">DHCP</span>, <span class="c-net">DNS</span>, and <span class="c-net">IPv4/IPv6</span> dual-stack labs on <span class="c-infra">Ubuntu Linux</span>, checking subnetting, static routes, lease behavior, and packet traces with <code>Wireshark</code> and <code>tcpdump</code>.</li>
+            <li data-d="infra">Packaged the AAA, DHCP, and DNS lab into <span class="c-infra">Docker Compose</span> on my own time so a ~4-hour manual setup became <code>docker compose up</code>; now used by the team as a shared internal tool.</li>
+          </ul>
+        </div>
+
+        <div class="entry b-fw editable-block" data-block="Yoobee Entry">
+          <div class="entry-head">
+            <div><span class="who">Yoobee Tech</span> <span class="role">&mdash; Co-Founder &amp; Lead Systems Engineer</span></div>
+            <div class="when">Apr 2024 &ndash; Jun 2025 &middot; Pune, MH</div>
+          </div>
+          <div class="tag-row">
+            <span class="pill p-fw">ESP32 / ESP32-H2 &middot; ESP-IDF &middot; FreeRTOS</span>
+            <span class="pill p-net">Matter &middot; Thread &middot; Zigbee &middot; MQTT</span>
+            <span class="pill p-infra">Home Assistant Cloud</span>
+          </div>
+          <ul class="pts">
+            <li data-d="fw net">Built a cloud-connected IoT automation platform for <strong>Kryzen Biotech</strong> using <span class="c-fw">ESP32</span> nodes publishing sensor telemetry over <span class="c-net">MQTT</span> to a monitoring and control dashboard.</li>
+            <li data-d="fw net">Wrote firmware for <span class="c-fw">ESP32-H2</span> in <span class="c-fw">ESP-IDF / FreeRTOS</span> (tasks, queues, I2C/UART/GPIO drivers, OTA updates) running <span class="c-net">Matter over Thread</span> on an IPv6 mesh linked to Home Assistant Cloud.</li>
+            <li data-d="net fw">Combined <span class="c-net">Zigbee</span> and <span class="c-net">Matter/Thread</span> with border routers to improve mesh reliability and response time over our earlier single-protocol design; owned prototypes, firmware, deployment, and client handover.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 02 PROJECTS -->
+      <section class="editable-block" data-block="Projects Section" id="sec-projects">
+        <div class="sec-title"><h2><span class="num">02 //</span> Projects</h2></div>
+
+        <div class="entry b-fw editable-block" data-block="Project Card">
+          <div class="entry-head">
+            <div><span class="who">Indoor Multi-Floor Positioning System</span> <span class="role">&middot; ESP32, BLE, MQTT, Python</span></div>
+            <div class="when">Feb 2024</div>
+          </div>
+          <ul class="pts">
+            <li data-d="fw net infra">Built a GPS-free indoor tracker using <span class="c-fw">ESP32 BLE</span> beacons and RSSI trilateration across floors, streaming live coordinates over <span class="c-net">MQTT</span> to a Python dashboard with Kalman filtering to smooth signal noise.</li>
+          </ul>
+        </div>
+
+        <div class="entry b-infra editable-block" data-block="Project Card">
+          <div class="entry-head">
+            <div><span class="who">Jalashray &mdash; Smart Hydroponics Platform</span> <span class="role">&middot; ESP32, MQTT, REST API, Python</span></div>
+            <div class="when">May 2023</div>
+          </div>
+          <ul class="pts">
+            <li data-d="fw net infra">Automated pH, EC, temperature, and humidity telemetry with <span class="c-fw">ESP32</span> nodes, plus remote nutrient dosing and grow-light control over <span class="c-net">MQTT</span> and a <span class="c-infra">REST API</span> with threshold alerts.</li>
+          </ul>
+        </div>
+
+        <div class="entry b-net editable-block" data-block="Project Card">
+          <div class="entry-head">
+            <div><span class="who">Campus Power Monitoring &amp; Analytics</span> <span class="role">&middot; Raspberry Pi 4B, CT Sensors, Python</span></div>
+            <div class="when">Oct 2022</div>
+          </div>
+          <ul class="pts">
+            <li data-d="fw infra">Logged continuous power usage across campus solar and MSEB grid feeds with a <span class="c-fw">Raspberry Pi 4B</span> and CT sensors, charting load patterns to spot peak-hour waste.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- 03 TECHNICAL TOOLKIT -->
+      <section class="editable-block" data-block="Skills Section" id="sec-skills">
+        <div class="sec-title"><h2><span class="num">03 //</span> Technical Toolkit</h2></div>
+        <div class="skills-grid" id="skillsGrid">
+          <div class="sk net editable-block" data-block="Skill Box (NET)">
+            <h3>Networking &amp; Protocols</h3>
+            <p>TCP/IP, IPv4, IPv6, CIDR Subnetting, VLANs, DHCP, DNS, NTP, Remote Syslog (UDP/TCP/TLS), SNMP v1/v2c/v3, Modbus TCP/RTU, BACnet/IP, MQTT, CoAP, Matter, Thread, Zigbee, BLE, SSH, HTTP/HTTPS, Wireshark, tcpdump</p>
+          </div>
+          <div class="sk fw editable-block" data-block="Skill Box (FW)">
+            <h3>Embedded &amp; Firmware</h3>
+            <p>C, C++, ESP32, ESP32-H2, Raspberry Pi, ESP-IDF, FreeRTOS, UART / I2C / SPI / GPIO, Serial Console Debugging, OTA Updates, Firmware Flashing &amp; Regression Testing, Sensors, PCB Prototyping</p>
+          </div>
+          <div class="sk sec editable-block" data-block="Skill Box (SEC)">
+            <h3>Security, AAA &amp; Access</h3>
+            <p>IEEE 802.1X (NAC), RADIUS, TACACS+, LDAP, Windows Server Active Directory, Group Policy, RBAC, TLS / X.509 Certificates, Secure Remote Access</p>
+          </div>
+          <div class="sk infra editable-block" data-block="Skill Box (INFRA)">
+            <h3>Linux, Infra &amp; Scripting</h3>
+            <p>Ubuntu / Debian / Raspbian, Docker, Docker Compose, Python, Bash, SQL, Git, GitHub, REST APIs, CI/CD basics, AWS fundamentals, Cisco Packet Tracer</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 EDUCATION -->
+      <section class="editable-block" data-block="Education Section" id="sec-education">
+        <div class="sec-title"><h2><span class="num">04 //</span> Education</h2></div>
+        <div class="row-2">
+          <div class="card editable-block" data-block="Education Card">
+            <div class="title">B.E. Electronics &amp; Telecommunications</div>
+            <div class="meta">PCCOER, Pune &middot; Aug 2021 &ndash; May 2025 &middot; <strong>GPA 8.4 / 10</strong></div>
+            <div class="detail">Computer Networks, Network Security, Wireless Comms, Signal Processing, Microelectronics</div>
+          </div>
+          <div class="card editable-block" data-block="Education Card">
+            <div class="title">B.S. Data Science &amp; Programming</div>
+            <div class="meta">IIT Madras &middot; Sep 2023 &ndash; May 2027 &middot; <strong>GPA 7.76 / 10</strong></div>
+            <div class="detail">Operating Systems, Algorithms, Software Engineering, DBMS, Data Analysis, AI</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 CERTIFICATIONS & BEYOND -->
+      <section class="editable-block" data-block="Beyond Section" id="sec-beyond">
+        <div class="sec-title"><h2><span class="num">05 //</span> Certifications &amp; Outside the Lab</h2></div>
+        <div class="beyond-grid" id="beyondGrid">
+          <div class="mini editable-block" data-block="Mini Card">
+            <strong>Certifications</strong>
+            <span>Completed</span>
+            Docker &amp; Containerization (Udemy) &middot; Linux Admin Bootcamp (Udemy / CBT Nuggets)
+          </div>
+          <div class="mini editable-block" data-block="Mini Card">
+            <strong>TEDx PCCOER</strong>
+            <span>Core Committee &middot; 2024&ndash;25</span>
+            Coordinated speakers, AV, and logistics across two TEDx events.
+          </div>
+          <div class="mini editable-block" data-block="Mini Card">
+            <strong>Firodia Karandak</strong>
+            <span>Music Director &middot; 2024&ndash;25</span>
+            Wrote and directed the score for a stage play with a 10-person music team.
+          </div>
+          <div class="mini editable-block" data-block="Mini Card">
+            <strong>Metavers (Band)</strong>
+            <span>Co-Founder &middot; 2017&ndash;Present</span>
+            7-member band; played SCIT Battle of Bands &amp; MIT Aarohan Headbang.
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<div class="toast" id="toast">Saved</div>
+
+<script>
+  const STORAGE_KEY = "siddharth_resume_studio_v1";
+  const sheet = document.getElementById("resumeSheet");
+  const initialHTML = sheet.innerHTML;
+  let selectedEl = null;
+
+  function showToast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(window._toastTimer);
+    window._toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+  }
+
+  /* ==================== SELECTION & INSPECTOR ==================== */
+  sheet.addEventListener("click", (e) => {
+    const block = e.target.closest(".editable-block");
+    if (!block) return;
+    selectBlock(block);
+  });
+
+  function selectBlock(el) {
+    if (selectedEl) selectedEl.classList.remove("is-selected");
+    selectedEl = el;
+    selectedEl.classList.add("is-selected");
+
+    document.querySelector(".inspector-hint").style.display = "none";
+    document.getElementById("inspectorControls").style.display = "block";
+    document.getElementById("selLabel").textContent = "Selected: " + (el.dataset.block || el.tagName);
+
+    const cs = getComputedStyle(el);
+    document.getElementById("elBorderStyle").value = cs.borderTopStyle || "none";
+    document.getElementById("elBorderWidth").value = parseFloat(cs.borderTopWidth) || 0;
+    document.getElementById("elRadius").value = parseFloat(cs.borderRadius) || 0;
+    document.getElementById("elPad").value = parseFloat(cs.paddingTop) || 4;
+    document.getElementById("elBorderColor").value = rgbToHex(cs.borderTopColor);
+    document.getElementById("elAccentColor").value = rgbToHex(cs.borderLeftColor);
+    document.getElementById("elBgColor").value = rgbToHex(cs.backgroundColor) || "#ffffff";
+    document.getElementById("elTextColor").value = rgbToHex(cs.color) || "#16181d";
+  }
+
+  function styleSelected() {
+    if (!selectedEl) return;
+    const st = document.getElementById("elBorderStyle").value;
+    const w = document.getElementById("elBorderWidth").value + "px";
+    const c = document.getElementById("elBorderColor").value;
+    selectedEl.style.borderStyle = st;
+    selectedEl.style.borderWidth = st === "none" ? "0px" : w;
+    selectedEl.style.borderColor = c;
+    saveState();
+  }
+
+  function styleSelectedAccent() {
+    if (!selectedEl) return;
+    selectedEl.style.borderLeft = "3px solid " + document.getElementById("elAccentColor").value;
+    saveState();
+  }
+
+  function styleSelectedBg() {
+    if (!selectedEl) return;
+    selectedEl.style.backgroundColor = document.getElementById("elBgColor").value;
+    saveState();
+  }
+
+  function styleSelectedText() {
+    if (!selectedEl) return;
+    selectedEl.style.color = document.getElementById("elTextColor").value;
+    saveState();
+  }
+
+  function styleSelectedRadius() {
+    if (!selectedEl) return;
+    selectedEl.style.borderRadius = document.getElementById("elRadius").value + "px";
+    saveState();
+  }
+
+  function styleSelectedPad() {
+    if (!selectedEl) return;
+    const p = document.getElementById("elPad").value;
+    selectedEl.style.padding = p + "px " + (parseFloat(p) + 3) + "px";
+    saveState();
+  }
+
+  function moveSelected(dir) {
+    if (!selectedEl || !selectedEl.parentElement) return;
+    const parent = selectedEl.parentElement;
+    if (dir < 0 && selectedEl.previousElementSibling) {
+      parent.insertBefore(selectedEl, selectedEl.previousElementSibling);
+    } else if (dir > 0 && selectedEl.nextElementSibling) {
+      parent.insertBefore(selectedEl.nextElementSibling, selectedEl);
+    }
+    saveState();
+  }
+
+  function duplicateSelected() {
+    if (!selectedEl) return;
+    const clone = selectedEl.cloneNode(true);
+    clone.classList.remove("is-selected");
+    selectedEl.parentElement.insertBefore(clone, selectedEl.nextSibling);
+    selectBlock(clone);
+    saveState();
+    showToast("Duplicated block");
+  }
+
+  function deleteSelected() {
+    if (!selectedEl) return;
+    const el = selectedEl;
+    selectedEl = null;
+    el.remove();
+    document.getElementById("inspectorControls").style.display = "none";
+    document.querySelector(".inspector-hint").style.display = "block";
+    saveState();
+    showToast("Deleted block");
+  }
+
+  /* ==================== ADD ELEMENTS ==================== */
+  function addBullet() {
+    const targetEntry = (selectedEl && selectedEl.closest(".entry")) || sheet.querySelector(".entry");
+    if (!targetEntry) return;
+    let ul = targetEntry.querySelector("ul.pts");
+    if (!ul) {
+      ul = document.createElement("ul");
+      ul.className = "pts";
+      targetEntry.appendChild(ul);
+    }
+    const li = document.createElement("li");
+    li.setAttribute("data-d", "net fw");
+    li.innerHTML = 'New bullet — click here to describe what you built, configured, or debugged.';
+    ul.appendChild(li);
+    saveState();
+    showToast("Added bullet");
+  }
+
+  function addEntry() {
+    const targetSec = (selectedEl && selectedEl.closest("section")) || document.getElementById("sec-experience") || sheet;
+    const div = document.createElement("div");
+    div.className = "entry b-net editable-block";
+    div.dataset.block = "Role / Project Entry";
+    div.innerHTML = `
+      <div class="entry-head">
+        <div><span class="who">Organization / Project Name</span> <span class="role">&mdash; Role or Stack</span></div>
+        <div class="when">Month YYYY &ndash; Present</div>
+      </div>
+      <div class="tag-row">
+        <span class="pill p-net">NET</span>
+        <span class="pill p-fw">FW</span>
+      </div>
+      <ul class="pts">
+        <li data-d="net fw">Describe your hands-on work here in clear, grounded terms.</li>
+      </ul>`;
+    targetSec.appendChild(div);
+    selectBlock(div);
+    saveState();
+    showToast("Added role/project entry");
+  }
+
+  function addCalloutBox() {
+    const div = document.createElement("div");
+    div.className = "custom-box editable-block";
+    div.dataset.block = "Bordered Callout Box";
+    div.innerHTML = '<strong>Note / Highlight:</strong> Add a lab highlight, homelab setup, publication, or key focus area here.';
+    insertAfterSelectedOrEnd(div);
+    selectBlock(div);
+    saveState();
+    showToast("Added bordered box");
+  }
+
+  function addSkillCard() {
+    const grid = document.getElementById("skillsGrid") || sheet;
+    const div = document.createElement("div");
+    div.className = "sk net editable-block";
+    div.dataset.block = "Skill Box";
+    div.innerHTML = `<h3>New Skill Category</h3><p>Protocol, tool, hardware, or language list here</p>`;
+    grid.appendChild(div);
+    selectBlock(div);
+    saveState();
+    showToast("Added skill box");
+  }
+
+  function addTagPill() {
+    const targetEntry = (selectedEl && selectedEl.closest(".entry")) || sheet.querySelector(".entry");
+    if (!targetEntry) return;
+    let row = targetEntry.querySelector(".tag-row");
+    if (!row) {
+      row = document.createElement("div");
+      row.className = "tag-row";
+      targetEntry.insertBefore(row, targetEntry.querySelector("ul.pts"));
+    }
+    const span = document.createElement("span");
+    span.className = "pill p-sec";
+    span.textContent = "New Tag";
+    row.appendChild(span);
+    saveState();
+    showToast("Added domain tag");
+  }
+
+  function addSection() {
+    const secCount = sheet.querySelectorAll("section").length + 1;
+    const num = String(secCount).padStart(2, "0");
+    const sec = document.createElement("section");
+    sec.className = "editable-block";
+    sec.dataset.block = "Custom Section";
+    sec.innerHTML = `
+      <div class="sec-title"><h2><span class="num">${num} //</span> New Section</h2></div>
+      <div class="entry b-infra editable-block" data-block="Section Item">
+        <ul class="pts">
+          <li data-d="infra">Add details for this section here.</li>
+        </ul>
+      </div>`;
+    sheet.appendChild(sec);
+    selectBlock(sec);
+    saveState();
+    showToast("Added new section");
+  }
+
+  function addDivider() {
+    const hr = document.createElement("hr");
+    hr.className = "custom-divider editable-block";
+    hr.dataset.block = "Divider Line";
+    insertAfterSelectedOrEnd(hr);
+    selectBlock(hr);
+    saveState();
+    showToast("Added divider");
+  }
+
+  function addMiniCard() {
+    const grid = document.getElementById("beyondGrid") || sheet;
+    const div = document.createElement("div");
+    div.className = "mini editable-block";
+    div.dataset.block = "Mini Card";
+    div.innerHTML = `<strong>New Item</strong><span>Year &middot; Role</span>Short human note here.`;
+    grid.appendChild(div);
+    selectBlock(div);
+    saveState();
+    showToast("Added mini card");
+  }
+
+  function insertAfterSelectedOrEnd(node) {
+    if (selectedEl && selectedEl.parentElement && sheet.contains(selectedEl)) {
+      selectedEl.parentElement.insertBefore(node, selectedEl.nextSibling);
+    } else {
+      sheet.appendChild(node);
+    }
+  }
+
+  /* ==================== TEXT FORMATTING ==================== */
+  function fmt(cmd, val = null) {
+    document.execCommand(cmd, false, val);
+    saveState();
+  }
+
+  function wrapInlineCode() {
+    const sel = window.getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) return;
+    const code = document.createElement("code");
+    code.textContent = sel.toString();
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+    range.insertNode(code);
+    saveState();
+  }
+
+  function applyDomainSpan(cls) {
+    const sel = window.getSelection();
+    if (!sel.rangeCount || sel.isCollapsed) return;
+    const span = document.createElement("span");
+    span.className = cls;
+    span.textContent = sel.toString();
+    const range = sel.getRangeAt(0);
+    range.deleteContents();
+    range.insertNode(span);
+    saveState();
+  }
+
+  /* ==================== THEME & COLORS ==================== */
+  function setCssVar(name, val) {
+    document.documentElement.style.setProperty(name, val);
+    saveState();
+  }
+
+  function setDomainColor(domain, hex) {
+    const root = document.documentElement.style;
+    root.setProperty("--" + domain, hex);
+    root.setProperty("--" + domain + "-tint", hex + "14");
+    root.setProperty("--" + domain + "-line", hex + "4d");
+    saveState();
+  }
+
+  function applyPreset(name) {
+    const presets = {
+      swiss: { net: "#1b4f8a", fw: "#9a4a0c", sec: "#5c347a", infra: "#1b6447", paper: "#ffffff" },
+      warm:  { net: "#2b5876", fw: "#b45309", sec: "#7c3a58", infra: "#3d6b4c", paper: "#fdfcf8" },
+      mono:  { net: "#1f2328", fw: "#32383f", sec: "#4b5563", infra: "#2d333b", paper: "#ffffff" },
+      nord:  { net: "#2e5c8a", fw: "#c06c38", sec: "#6c4f8c", infra: "#2f7a68", paper: "#ffffff" }
+    };
+    const p = presets[name];
+    if (!p) return;
+    ["net", "fw", "sec", "infra"].forEach(k => {
+      setDomainColor(k, p[k]);
+      document.getElementById("var" + k.charAt(0).toUpperCase() + k.slice(1)).value = p[k];
+    });
+    setCssVar("--paper", p.paper);
+    document.getElementById("varPaper").value = p.paper;
+    showToast("Applied " + name + " theme");
+  }
+
+  function setFontPreset(val) {
+    if (val === "inter") setCssVar("--font-body", '"Inter", -apple-system, sans-serif');
+    if (val === "editorial") setCssVar("--font-body", '"Newsreader", Georgia, serif');
+    if (val === "system") setCssVar("--font-body", '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif');
+  }
+
+  function setFilter(domain, btn) {
+    document.querySelectorAll(".top-bar .tbtn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.body.classList.remove("filter-active", "filter-net", "filter-fw", "filter-sec", "filter-infra");
+    if (domain !== "all") document.body.classList.add("filter-active", "filter-" + domain);
+  }
+
+  /* ==================== SAVE, EXPORT & PRINT ==================== */
+  function saveState(manual = false) {
+    if (selectedEl) selectedEl.classList.remove("is-selected");
+    const data = {
+      html: sheet.innerHTML,
+      rootStyle: document.documentElement.getAttribute("style") || "",
+      hasTopbar: sheet.classList.contains("has-topbar")
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    if (selectedEl) selectedEl.classList.add("is-selected");
+    document.getElementById("saveStatus").textContent = "Auto-saved " + new Date().toLocaleTimeString();
+    if (manual) showToast("Draft saved in browser");
+  }
+
+  function loadState() {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    try {
+      const data = JSON.parse(raw);
+      if (data.html) sheet.innerHTML = data.html;
+      if (data.rootStyle) document.documentElement.setAttribute("style", data.rootStyle);
+      sheet.classList.toggle("has-topbar", data.hasTopbar !== false);
+      document.getElementById("toggleTopBar").checked = data.hasTopbar !== false;
+    } catch (e) {}
+  }
+
+  function resetOriginal() {
+    if (!confirm("Reset resume to the original layout and clear saved edits?")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    document.documentElement.removeAttribute("style");
+    sheet.innerHTML = initialHTML;
+    sheet.classList.add("has-topbar");
+    selectedEl = null;
+    document.getElementById("inspectorControls").style.display = "none";
+    document.querySelector(".inspector-hint").style.display = "block";
+    showToast("Reset to original");
+  }
+
+  function printClean() {
+    if (selectedEl) selectedEl.classList.remove("is-selected");
+    window.print();
+  }
+
+  function exportCleanHTML() {
+    if (selectedEl) selectedEl.classList.remove("is-selected");
+    const styles = document.querySelector("style").innerHTML;
+    const rootStyle = document.documentElement.getAttribute("style") || "";
+    const topClass = sheet.classList.contains("has-topbar") ? "has-topbar" : "";
+    const cleanDoc = `<!DOCTYPE html>
+<html lang="en" style="${rootStyle}">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Siddharth Borgave — Resume</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Newsreader:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet" />
+<style>${styles}
+body { background: #efeee9; padding: 20px; }
+.sheet { margin: 0 auto; }
+.editable-block:hover { outline: none !important; }
+@media print { body { background: #fff; padding: 0; } }
+</style>
+</head>
+<body>
+<main class="sheet ${topClass}">${sheet.innerHTML}</main>
+</body>
+</html>`;
+    const blob = new Blob([cleanDoc], { type: "text/html" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "siddharth_borgave_resume_final.html";
+    a.click();
+    showToast("Exported clean HTML");
+  }
+
+  function rgbToHex(rgb) {
+    if (!rgb || rgb === "transparent" || rgb === "rgba(0, 0, 0, 0)") return "#ffffff";
+    const m = rgb.match(/\d+/g);
+    if (!m || m.length < 3) return "#16181d";
+    return "#" + m.slice(0, 3).map(x => parseInt(x, 10).toString(16).padStart(2, "0")).join("");
+  }
+
+  sheet.addEventListener("input", () => {
+    clearTimeout(window._saveTimer);
+    window._saveTimer = setTimeout(() => saveState(false), 500);
+  });
+
+  loadState();
+</script>
+</body>
+</html>
