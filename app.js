@@ -150,8 +150,8 @@
       logEl.classList.toggle("is-fault", fault);
       faultBtn.classList.toggle("active", fault);
       faultBtn.setAttribute("aria-pressed", String(fault));
-      if (faultStateEl) faultStateEl.textContent = fault ? "FAULT" : "NOMINAL";
-      if (faultActionEl) faultActionEl.textContent = fault ? "Clear Fault" : "Inject Fault";
+      if (faultStateEl) faultStateEl.textContent = fault ? "" : "(NOT A CLICK BAIT)";
+      if (faultActionEl) faultActionEl.textContent = fault ? "Won't Take Up Much Time Now" : "Errors That Took Me Hours To Solve";
       const widget = faultBtn.closest(".bench-widget");
       if (widget) widget.classList.toggle("is-fault", fault);
     }

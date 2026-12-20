@@ -364,8 +364,8 @@
       font-size: 8.4pt;
       color: var(--muted);
       line-height: 1.55;
-      white-space: nowrap;
     }
+    .contact > div { white-space: nowrap; }
 
     .contact a { color: var(--ink); text-decoration: none; }
     .contact a:hover { color: var(--net); text-decoration: underline; }
@@ -839,6 +839,9 @@
           <div>
             <a href="https://github.com/Sidd-dmg">github.com/Sidd-dmg</a> &middot;
             <a href="https://www.linkedin.com/in/siddharth-borgave-537323213">linkedin.com/in/siddharth-borgave</a>
+          </div>
+          <div>
+            <a href="https://sidd-dmg.vercel.app">sidd-dmg.vercel.app</a>
           </div>
         </div>
       </header>
@@ -1416,6 +1419,15 @@ body { background: #efeee9; padding: 20px; }
   });
 
   loadState();
+
+  /* Keep the portfolio link even when an older saved draft is restored */
+  (function ensurePortfolioLink() {
+    const contact = sheet.querySelector(".contact");
+    if (!contact || contact.textContent.includes("sidd-dmg.vercel.app")) return;
+    const line = document.createElement("div");
+    line.innerHTML = '<a href="https://sidd-dmg.vercel.app">sidd-dmg.vercel.app</a>';
+    contact.appendChild(line);
+  })();
 </script>
 </body>
 </html>

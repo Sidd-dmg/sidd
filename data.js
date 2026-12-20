@@ -14,7 +14,7 @@ window.SITE_DATA = {
     linkedin: "https://www.linkedin.com/in/siddharth-borgave-537323213",
     resume: "Siddharth_Borgave_Resume.pdf",
     subhead:
-      "I test UPS network monitoring firmware at Vertiv, build Linux network labs for 802.1X, AAA & Remote Syslog, and ship ESP32 embedded systems."
+      "Part engineer, part problem-solver, always a builder. I work with embedded systems, networks, and automation, driven by the urge to understand what's happening beneath the surface."
   },
 
   /* Scroll-illuminated statement (lights up word-by-word on mobile & desktop) */
@@ -91,15 +91,17 @@ window.SITE_DATA = {
     {
       id: "yoobee",
       company: "Yoobee Tech",
-      role: "Co-Founder & Lead Systems Engineer",
+      role: "Co-Founder & Systems Engineer",
       period: "Apr 2024 – Jun 2025",
       location: "Pune, MH",
       tag: "IoT Startup · Hardware to Cloud",
       highlights: [
         "Built a cloud-connected IoT automation platform for Kryzen Biotech using ESP32 nodes publishing sensor telemetry over MQTT to a monitoring and control dashboard.",
         "Wrote firmware for ESP32-H2 in ESP-IDF / FreeRTOS (tasks, queues, I2C/UART/GPIO drivers, OTA updates) running Matter over Thread on an IPv6 mesh linked to Home Assistant Cloud.",
-        "Combined Zigbee and Matter/Thread with border routers to improve mesh reliability and response time over our earlier single-protocol design.",
-        "Owned the product end to end: hardware prototypes, PCB bring-up, firmware debugging, on-site deployment, and client handover."
+        "Designed ESP32S3 gateways, Zigbee coordinators, wireless sensor nodes, and touchscreen interfaces.",
+        "Set up a Zigbee network supporting up to 16 sensor nodes, monitoring temperature, humidity, battery levels, and signal quality.",
+        "Developed communication between controllers using custom UART protocols, CRC checks, acknowledgements, and MQTT.",
+        "Built a touchscreen interface using LVGL for live monitoring and control, along with OTA updates, configuration storage, and offline event logging."
       ]
     }
   ],
@@ -191,13 +193,13 @@ window.SITE_DATA = {
     },
     {
       title: "Firodia Karandak",
-      role: "Music Director · 2024 – 2025",
-      desc: "Composed and directed the live score for a stage production with a 10-person music ensemble."
+      role: "Music · 2024 – 2025",
+      desc: "Composed and performed the live score for a stage production with a 10-person music ensemble."
     },
     {
       title: "Metavers",
-      role: "Co-Founder & Keyboardist · 2017 – Present",
-      desc: "Running a 7-member band; performed at SCIT Battle of Bands and MIT Aarohan Headbang."
+      role: "Keyboardist · 2017 – Present",
+      desc: "Running a 7-member band; No recent performance though. Please give us GIGS!"
     }
   ]
 };
