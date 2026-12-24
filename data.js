@@ -14,7 +14,7 @@ window.SITE_DATA = {
     linkedin: "https://www.linkedin.com/in/siddharth-borgave-537323213",
     resume: "Siddharth_Borgave_Resume.pdf",
     subhead:
-      "Part engineer, part problem-solver, always a builder. I work with embedded systems, networks, and automation, driven by the urge to understand what's happening beneath the surface."
+      "Part engineer, part problem-solver, always a builder. I work with embedded systems, networks, and automation, driven by the itch to understand what's happening beneath the surface."
   },
 
   /* Scroll-illuminated statement (lights up word-by-word on mobile & desktop) */
@@ -28,47 +28,81 @@ window.SITE_DATA = {
     { w: "working", c: "pine" }, { w: "systems.", c: "pine" }
   ],
 
-  /* Interactive hero signal bench */
+  /* Hero box: errors I got stuck on, and what the log said once fixed.
+     Start the most important line with "!": it gets the colour, and it is
+     the only log line shown on phones. */
+  benchHeading: {
+    stuck: "Errors that once took me hours to solve",
+    solved: "Don't take much time anymore"
+  },
   benchModes: [
     {
       id: "dot1x",
-      label: "802.1X NAC",
-      freq: 2.2,
-      amp: 0.72,
-      protocol: "EAP-PEAP · RADIUS",
-      summary: "Port-based network access control labs with supplicant, switch authenticator, and Active Directory RADIUS backend.",
-      logOk: "eapol_test -> RADIUS Access-Accept -> VLAN 20 (UPS-MGMT) authorized",
-      logFault: "eapol_test -> RADIUS Access-Reject -> port Gi1/0/4 held in guest VLAN"
+      label: "802.1X",
+      title: "The port that wouldn't authenticate",
+      stuck: [
+        "eap_peap: ERROR: TLS Alert read:fatal:unknown CA",
+        "!Login incorrect (eap_peap: TLS Alert read:fatal:unknown CA)",
+        "Sent Access-Reject"
+      ],
+      stuckNote: "The username and password were right, so I kept checking the wrong thing.",
+      solved: [
+        "Login OK: [labuser]",
+        "Sent Access-Accept",
+        "!eth0: CTRL-EVENT-EAP-SUCCESS EAP authentication completed successfully"
+      ],
+      solvedNote: "The client didn't trust the CA that signed the RADIUS certificate. I installed it on the client."
     },
     {
       id: "syslog",
-      label: "Remote Syslog",
-      freq: 3.0,
-      amp: 0.56,
-      protocol: "rsyslog · UDP/TCP/TLS",
-      summary: "Centralized remote Syslog collectors validating severity levels, TLS handshakes, and fault telemetry from UPS cards.",
-      logOk: "ups-nmc01 daemon.info [NMC] TLS syslog handshake OK (port 6514)",
-      logFault: "ups-nmc01 daemon.crit [UPS] Mains voltage drop (184V) -> on-battery alert forwarded"
+      label: "Syslog",
+      title: "TLS connected, but no logs arrived",
+      stuck: [
+        "$ tail -f /var/log/remote/ups.log",
+        "(nothing)",
+        "!rsyslogd: peer name not authorized - not permitted to talk to it"
+      ],
+      stuckNote: "Plain UDP worked. Only the TLS listener refused the sender.",
+      solved: [
+        "$ logger -p daemon.warning \"test over tls\"",
+        "$ tail -f /var/log/remote/ups.log",
+        "!Nov 12 16:42:07 lab-client daemon: test over tls"
+      ],
+      solvedNote: "The name in the certificate didn't match PermittedPeer in the rsyslog config."
     },
     {
       id: "esp32",
-      label: "ESP32 Firmware",
-      freq: 1.6,
-      amp: 0.85,
-      protocol: "ESP-IDF · FreeRTOS · Matter",
-      summary: "Production ESP32-H2 firmware using FreeRTOS tasks, I2C/UART drivers, OTA updates, and Matter over Thread IPv6 mesh.",
-      logOk: "esp32-h2 [thread] IPv6 mesh joined -> Home Assistant Cloud synced",
-      logFault: "esp32-h2 [ota] checksum mismatch -> rolled back safely to partition ota_0"
+      label: "ESP32",
+      title: "The board that kept rebooting",
+      stuck: [
+        "!***ERROR*** A stack overflow in task sensor_task has been detected.",
+        "Rebooting...",
+        "rst:0xc (SW_CPU_RESET)"
+      ],
+      stuckNote: "It ran fine until the sensor task started formatting MQTT messages.",
+      solved: [
+        "I (5320) sensor_task: published, free stack 1412",
+        "I (10320) sensor_task: published, free stack 1412",
+        "!I (3600320) sensor_task: published, free stack 1412"
+      ],
+      solvedNote: "The task stack was too small. I gave it more room and logged the free stack to be sure."
     },
     {
       id: "docker",
-      label: "Docker Labs",
-      freq: 2.7,
-      amp: 0.64,
-      protocol: "Docker Compose · Ubuntu",
-      summary: "Containerized AAA, DHCP, and DNS test topology turning a 4-hour manual setup into a single reproducible command.",
-      logOk: "docker compose up -d -> 5 lab containers healthy in 9.4s",
-      logFault: "healthcheck [freeradius] retrying bind to ldap://ad-dc01:636 -> recovered"
+      label: "Docker",
+      title: "The DNS container that wouldn't start",
+      stuck: [
+        "$ docker compose up -d",
+        "Error response from daemon: failed to bind host port",
+        "!0.0.0.0:53: bind: address already in use"
+      ],
+      stuckNote: "No other container was using port 53, which is why it made no sense.",
+      solved: [
+        "$ docker compose up -d",
+        "Container lab-dns  Started",
+        "!$ dig @127.0.0.1 lab.local +short  →  10.20.0.10"
+      ],
+      solvedNote: "systemd-resolved was already sitting on port 53. Turning off its stub listener freed it."
     }
   ],
 

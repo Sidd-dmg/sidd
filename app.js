@@ -39,14 +39,10 @@
 
   /* ==================== 1. RENDER CONTENT ==================== */
   function renderSite() {
-    document.getElementById("heroMeta").textContent = `${D.profile.role} · ${D.profile.company} · ${D.profile.location}`;
+    document.getElementById("heroMeta").textContent = `${D.profile.role} at ${D.profile.company}, ${D.profile.location}`;
     document.getElementById("heroCopy").textContent = D.profile.subhead;
     document.getElementById("heroResume").href = D.profile.resume;
     document.getElementById("heroGithub").href = D.profile.github;
-
-    document.getElementById("benchTabs").innerHTML = D.benchModes
-      .map((m, i) => `<button class="bench-tab${i === 0 ? " active" : ""}" data-mode="${m.id}">${m.label}</button>`)
-      .join("");
 
     document.getElementById("statementWords").innerHTML = D.statement
       .map(s => `<span class="sw${s.c ? " c-" + s.c : ""}">${s.w}</span>`)
@@ -122,118 +118,118 @@
     `;
   }
 
-  /* ==================== 2. HERO SIGNAL BENCH + FAULT INJECTION ==================== */
+  /* ==================== 2. HERO BOX: STUCK / SOLVED LOGS ==================== */
   function initBench() {
-    const canvas = document.getElementById("benchCanvas");
-    const scopeEl = canvas.parentElement;
-    const ctx = canvas.getContext("2d");
-    const protoEl = document.getElementById("benchProto");
-    const badgeEl = document.getElementById("benchBadge");
-    const summaryEl = document.getElementById("benchSummary");
-    const logEl = document.getElementById("benchLog");
+    const widget = document.getElementById("benchWidget");
     const tabsEl = document.getElementById("benchTabs");
-    const faultBtn = document.getElementById("faultBtn");
-    const faultStateEl = document.getElementById("faultState");
-    const faultActionEl = document.getElementById("faultAction");
+    const casesEl = document.getElementById("benchCases");
+    const headingEl = document.getElementById("benchHeading");
+    const flipBtn = document.getElementById("benchFlip");
+    const canvas = document.getElementById("benchCanvas");
+    const traceEl = canvas.parentElement;
+    const ctx = canvas.getContext("2d");
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const lineHTML = (l, i) => {
+      const key = l.startsWith("!");
+      const text = esc(key ? l.slice(1) : l);
+      return `<div class="log-line${key ? " is-key" : ""}" style="--i:${i}">${text}</div>`;
+    };
+
+    tabsEl.innerHTML = D.benchModes
+      .map(m => `<button class="bench-tab" type="button" role="tab" id="tab-${m.id}" aria-controls="case-${m.id}" data-mode="${m.id}">${m.label}</button>`)
+      .join("");
+
+    // Every case sits in the same grid cell, so the box never changes height
+    casesEl.innerHTML = D.benchModes
+      .map(m => `<div class="bench-case" role="tabpanel" id="case-${m.id}" aria-labelledby="tab-${m.id}">
+        <h3>${m.title}</h3>
+        ${["stuck", "solved"].map(s => `<div class="bench-state" data-state="${s}">
+          <div class="bench-log">${m[s].map(lineHTML).join("")}</div>
+          <p class="bench-note">${m[s + "Note"]}</p>
+        </div>`).join("")}
+      </div>`)
+      .join("");
 
     let active = D.benchModes[0];
-    let fault = false;
-    let curFreq = active.freq;
-    let curAmp = active.amp;
-    let phase = 0;
+    let solved = false;
+    let joined = 0; // 0 = line is broken, 1 = line is whole
+    let breakAt = 0;
+    let raf = 0;
 
-    function updateReadout() {
-      protoEl.textContent = active.protocol;
-      if (badgeEl) badgeEl.textContent = fault ? "FAULT" : "OK";
-      summaryEl.textContent = active.summary;
-      logEl.textContent = fault ? active.logFault : active.logOk;
-      logEl.classList.toggle("is-fault", fault);
-      faultBtn.classList.toggle("active", fault);
-      faultBtn.setAttribute("aria-pressed", String(fault));
-      if (faultStateEl) faultStateEl.textContent = fault ? "" : "(NOT A CLICK BAIT)";
-      if (faultActionEl) faultActionEl.textContent = fault ? "Won't Take Up Much Time Now" : "Errors That Took Me Hours To Solve";
-      const widget = faultBtn.closest(".bench-widget");
-      if (widget) widget.classList.toggle("is-fault", fault);
-    }
+    // Each problem breaks the line at a different spot
+    const breakTarget = () => (D.benchModes.indexOf(active) + 0.5) / D.benchModes.length;
 
-    function setMode(id) {
-      active = D.benchModes.find(m => m.id === id) || D.benchModes[0];
-      tabsEl.querySelectorAll(".bench-tab").forEach(b => b.classList.toggle("active", b.dataset.mode === active.id));
-      updateReadout();
+    function update() {
+      const state = solved ? "solved" : "stuck";
+      headingEl.textContent = D.benchHeading[state];
+      widget.classList.toggle("is-solved", solved);
+      flipBtn.textContent = solved ? "Show the error" : "Show the fix";
+      tabsEl.querySelectorAll(".bench-tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.mode === active.id)));
+      casesEl.querySelectorAll(".bench-case").forEach(c => {
+        const on = c.id === "case-" + active.id;
+        c.querySelectorAll(".bench-state").forEach(s => s.classList.toggle("is-on", on && s.dataset.state === state));
+        c.classList.toggle("is-on", on);
+      });
+      if (still) { joined = solved ? 1 : 0; breakAt = breakTarget(); draw(); }
+      else if (!raf) raf = requestAnimationFrame(tick);
     }
 
     tabsEl.addEventListener("click", (e) => {
       const btn = e.target.closest(".bench-tab");
-      if (btn) setMode(btn.dataset.mode);
+      if (!btn) return;
+      active = D.benchModes.find(m => m.id === btn.dataset.mode) || active;
+      solved = false;
+      update();
     });
-    faultBtn.addEventListener("click", () => { fault = !fault; updateReadout(); });
+    flipBtn.addEventListener("click", () => { solved = !solved; update(); });
 
     function resize() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const w = scopeEl.clientWidth;
-      const h = scopeEl.clientHeight;
-      if (!w || !h) return;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
+      canvas.width = traceEl.clientWidth * dpr;
+      canvas.height = traceEl.clientHeight * dpr;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
     }
-    if (typeof ResizeObserver !== "undefined") {
-      new ResizeObserver(resize).observe(scopeEl);
-    } else {
-      window.addEventListener("resize", resize);
-    }
-    resize();
-    setMode(D.benchModes[0].id);
 
+    // Two halves of a wire: apart while stuck, one straight line once solved
     function draw() {
-      const w = scopeEl.clientWidth;
-      const h = scopeEl.clientHeight;
-      if (w && h) {
-        ctx.clearRect(0, 0, w, h);
-
-        // Subtle oscilloscope graticule
-        ctx.strokeStyle = fault ? "rgba(255,77,28,0.12)" : "rgba(255,255,255,0.06)";
-        ctx.lineWidth = 1;
+      const w = traceEl.clientWidth;
+      const mid = traceEl.clientHeight / 2;
+      const open = 1 - joined;
+      const x = w * breakAt;
+      const ink = ctx.createLinearGradient(0, 0, w, 0);
+      ink.addColorStop(0, "#1e5bff");
+      ink.addColorStop(1, "#ff4d1c");
+      ctx.clearRect(0, 0, w, mid * 2);
+      ctx.strokeStyle = ctx.fillStyle = ink;
+      ctx.lineWidth = 2;
+      [[0, x - 13 * open, mid - 5 * open], [w, x + 13 * open, mid + 5 * open]].forEach(([from, to, y]) => {
         ctx.beginPath();
-        ctx.moveTo(0, h / 2); ctx.lineTo(w, h / 2);
-        for (let gx = 1; gx < 4; gx++) {
-          const x = (w / 4) * gx;
-          ctx.moveTo(x, 0); ctx.lineTo(x, h);
-        }
+        ctx.moveTo(from, y);
+        ctx.lineTo(to, y);
         ctx.stroke();
-
-        const tFreq = fault ? active.freq * 2.15 : active.freq;
-        const tAmp = fault ? Math.min(1, active.amp * 1.25) : active.amp;
-        curFreq += (tFreq - curFreq) * 0.08;
-        curAmp += (tAmp - curAmp) * 0.08;
-        phase += fault ? 0.095 : 0.045;
-
         ctx.beginPath();
-        ctx.strokeStyle = fault ? "#ff6b3d" : "#f3f2ed";
-        ctx.lineWidth = fault ? 2.1 : 1.8;
-        for (let x = 0; x <= w; x += 3) {
-          const norm = x / w;
-          const env = Math.sin(norm * Math.PI);
-          const jitter = fault ? Math.sin(x * 0.4 + phase * 3) * 4.5 : 0;
-          const y = h / 2 + Math.sin(norm * Math.PI * 2 * curFreq + phase) * (h * 0.34 * curAmp) * (0.35 + 0.65 * env) + jitter;
-          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.strokeStyle = fault ? "rgba(255, 180, 148, 0.55)" : "rgba(217, 72, 15, 0.65)";
-        ctx.lineWidth = 1.2;
-        for (let x = 0; x <= w; x += 4) {
-          const norm = x / w;
-          const y = h / 2 + Math.cos(norm * Math.PI * 2 * (curFreq * 0.6) - phase * 0.8) * (h * 0.2 * curAmp);
-          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        }
-        ctx.stroke();
-      }
-
-      requestAnimationFrame(draw);
+        ctx.arc(to, y, 3.5 * open, 0, Math.PI * 2);
+        ctx.fill();
+      });
     }
-    draw();
+
+    function tick() {
+      const dJoin = (solved ? 1 : 0) - joined;
+      const dBreak = breakTarget() - breakAt;
+      const settled = Math.abs(dJoin) < 0.002 && Math.abs(dBreak) < 0.0005;
+      joined += settled ? dJoin : dJoin * 0.12;
+      breakAt += settled ? dBreak : dBreak * 0.12;
+      draw();
+      raf = settled ? 0 : requestAnimationFrame(tick);
+    }
+
+    if (typeof ResizeObserver !== "undefined") new ResizeObserver(resize).observe(traceEl);
+    else window.addEventListener("resize", resize);
+    resize();
+    update();
   }
 
   /* ==================== 3. CIDR SUBNET CALCULATOR ==================== */
@@ -503,6 +499,8 @@
     const arpBtn = document.getElementById("arpBtn");
     if (!keys.length) return;
     let audioCtx = null;
+    // Chord and arp read the notes from the keys in index.html
+    const notes = Array.from(keys, k => parseFloat(k.dataset.freq));
 
     function tone(freq, delay = 0, vol = 0.15) {
       try {
@@ -542,14 +540,13 @@
 
     if (chordBtn) {
       chordBtn.addEventListener("click", () => {
-        [246.94, 261.63, 293.66, 329.63, 392.0].forEach((f, i) => tone(f, i * 0.045, 0.09));
+        [...notes].sort((a, b) => a - b).forEach((f, i) => tone(f, i * 0.045, 0.08));
       });
     }
 
     if (arpBtn) {
       arpBtn.addEventListener("click", () => {
-        const seq = [246.94, 261.63, 293.66, 329.63, 392.0, 329.63, 293.66];
-        seq.forEach((f, i) => {
+        notes.forEach((f, i) => {
           tone(f, i * 0.13, 0.12);
           const match = Array.from(keys).find(k => Math.abs(parseFloat(k.dataset.freq) - f) < 1);
           if (match) {
@@ -740,20 +737,21 @@
     }
 
     const fired = new Set();
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach(entry => {
-          const id = entry.target.id;
-          if (entry.isIntersecting && !fired.has(id)) {
-            fired.add(id);
-            const cfg = targets.find(t => t.id === id);
-            const canvas = entry.target.querySelector(".splat-layer");
-            if (cfg && canvas) animatePaintball(canvas, cfg);
-          }
-        });
-      },
-      { threshold: 0.05, rootMargin: "-36% 0px -36% 0px" }
-    );
+    const onHit = (entries) => {
+      entries.forEach(entry => {
+        const id = entry.target.id;
+        if (entry.isIntersecting && !fired.has(id)) {
+          fired.add(id);
+          const cfg = targets.find(t => t.id === id);
+          const canvas = entry.target.querySelector(".splat-layer");
+          if (cfg && canvas) setTimeout(() => animatePaintball(canvas, cfg), 150);
+        }
+      });
+    };
+    // Fires when a section's top reaches 45% of the way down the screen
+    const io = new IntersectionObserver(onHit, { threshold: 0, rootMargin: "-25% 0px -55% 0px" });
+    // The footer ends the page and can't scroll that high, so it fires once half of it shows
+    const footerIo = new IntersectionObserver(onHit, { threshold: 0.5 });
 
     const ro = typeof ResizeObserver !== "undefined"
       ? new ResizeObserver((entries) => {
@@ -772,7 +770,7 @@
       c.className = "splat-layer";
       c.setAttribute("aria-hidden", "true");
       sec.prepend(c);
-      io.observe(sec);
+      (t.id === "contact" ? footerIo : io).observe(sec);
       if (ro) ro.observe(sec);
     });
   }

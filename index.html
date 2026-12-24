@@ -62,32 +62,21 @@
         <div>
           <p class="hero-copy" id="heroCopy"></p>
           <div class="hero-actions">
-            <a href="#work" class="btn btn-primary">Explore Work</a>
-            <a href="Siddharth_Borgave_Resume.pdf" target="_blank" rel="noopener" class="btn btn-ghost" id="heroResume">Resume (PDF)</a>
-            <a href="#" target="_blank" rel="noopener" class="btn btn-ghost" id="heroGithub">GitHub</a>
+            <a href="#work" class="btn btn-primary">See my work</a>
+            <a href="Siddharth_Borgave_Resume.pdf" target="_blank" rel="noopener" class="text-link" id="heroResume">Resume (PDF)</a>
+            <a href="#" target="_blank" rel="noopener" class="text-link" id="heroGithub">GitHub</a>
           </div>
         </div>
       </div>
 
-      <div class="bench-widget" data-reveal>
-        <div class="bench-bar">
-          <div class="bench-tabs" id="benchTabs" role="tablist" aria-label="Lab Modes"></div>
-          <button class="fault-btn" id="faultBtn" type="button" aria-pressed="false">
-            <span class="fault-state" id="faultState">NOMINAL</span>
-            <span class="fault-action" id="faultAction">Inject Fault</span>
-          </button>
+      <div class="bench-widget" id="benchWidget" data-reveal>
+        <div class="bench-trace" aria-hidden="true"><canvas id="benchCanvas"></canvas></div>
+        <div class="bench-head">
+          <h2 id="benchHeading"></h2>
+          <div class="bench-tabs" id="benchTabs" role="tablist" aria-label="Problems I got stuck on"></div>
+          <button type="button" class="bench-flip" id="benchFlip"></button>
         </div>
-        <div class="bench-body">
-          <div class="bench-scope">
-            <span class="bench-proto" id="benchProto"></span>
-            <span class="bench-badge" id="benchBadge">OK</span>
-            <canvas id="benchCanvas"></canvas>
-          </div>
-          <div class="bench-info">
-            <p id="benchSummary"></p>
-            <div class="bench-log" id="benchLog"></div>
-          </div>
-        </div>
+        <div class="bench-cases" id="benchCases"></div>
       </div>
     </section>
 
@@ -147,7 +136,7 @@
       <div class="section-head" data-reveal>
         <span class="section-label">Off the clock</span>
         <h2>Flip a bit. Slide a subnet.</h2>
-        <p>Two small brain-rot widgets. Nothing here is wired to real hardware; it just behaves like it.</p>
+        <p>Two small brainrot widgets. IDK why I created this!</p>
       </div>
 
       <div class="toys-grid">
@@ -209,17 +198,19 @@
             <div class="synth-head">
               <span>Pocket Keys · Web Audio</span>
               <div class="synth-btns">
-                <button class="chord-btn" id="chordBtn" type="button">Cmaj9 Chord</button>
+                <button class="chord-btn" id="chordBtn" type="button">Em11 Chord</button>
                 <button class="chord-btn ghost" id="arpBtn" type="button">Play Arp</button>
               </div>
             </div>
             <div class="synth-keys">
-              <button class="synth-key" type="button" data-freq="246.94">B3</button>
-              <button class="synth-key" type="button" data-freq="261.63">C4</button>
-              <button class="synth-key" type="button" data-freq="293.66">D4</button>
-              <button class="synth-key" type="button" data-freq="329.63">E4</button>
-              <button class="synth-key" type="button" data-freq="392.00">G4</button>
+              <button class="synth-key" type="button" data-freq="493.88">B4</button>
+              <button class="synth-key" type="button" data-freq="659.26">E5</button>
+              <button class="synth-key" type="button" data-freq="739.99">F#5</button>
+              <button class="synth-key" type="button" data-freq="783.99">G5</button>
+              <button class="synth-key" type="button" data-freq="880.00">A5</button>
+              <button class="synth-key" type="button" data-freq="987.77">B5</button>
             </div>
+            <p class="synth-note">P.S. You can play the Harry Potter melody on this - figure it out yourself.</p>
           </div>
         </div>
         <div class="col-stack">
