@@ -351,13 +351,13 @@
     function close() {
       sheet.classList.remove("open");
       burger.setAttribute("aria-expanded", "false");
-      burger.textContent = "Menu";
+      burger.setAttribute("aria-label", "Open menu");
       document.body.style.overflow = "";
     }
     burger.addEventListener("click", () => {
       const open = sheet.classList.toggle("open");
       burger.setAttribute("aria-expanded", String(open));
-      burger.textContent = open ? "Close" : "Menu";
+      burger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
       document.body.style.overflow = open ? "hidden" : "";
     });
     sheet.querySelectorAll("a").forEach(a => a.addEventListener("click", close));
